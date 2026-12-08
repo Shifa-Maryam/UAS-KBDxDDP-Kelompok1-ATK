@@ -1,0 +1,140 @@
+from services.inventory_service import (
+    hapus_barang,
+    lihat_semua_barang,
+    lihat_semua_kategori,
+    tambah_barang,
+    tambah_kategori,
+    ubah_barang,
+)
+
+
+def minta_angka(pesan, minimal=None):
+    teks = input(pesan).strip()
+    if not teks.isdigit():
+        print("Input harus berupa angka!")
+        return None
+    angka = int(teks)
+    if minimal is not None and angka < minimal:
+        print(f"Angka minimal adalah {minimal}.")
+        return None
+    return angka
+
+
+def tampilkan_kategori():
+    data = lihat_semua_kategori()
+    print("\n--- DAFTAR KATEGORI ATK ---")
+    if not data:
+        print("Belum ada data kategori.")
+        return
+    for row in data:
+        print(f"ID: {row['id']} | Kode: {row['code']} | Nama: {row['name']}")
+
+
+def tampilkan_barang():
+    data = lihat_semua_barang()
+    print("\n--- DAFTAR BARANG ATK ---")
+    if not data:
+        print("Belum ada data barang.")
+        return
+    for row in data:
+        print(
+            f"ID: {row['id']} | SKU: {row['sku']} | {row['name']} "
+            f"({row['kategori']}) | Harga: Rp{row['price']} | Stok: {row['stock']}"
+        )
+
+
+def menu_barang():
+    while True:
+        print("\n=== KELOLA BARANG ATK ===")
+        print("1. Lihat Barang")
+        print("2. Tambah Barang")
+        print("3. Ubah Harga & Stok")
+        print("4. Hapus Barang")
+        print("0. Kembali")
+        pilih = input("Pilih: ").strip()
+
+        if pilih == "1":
+            tampilkan_barang()
+        elif pilih == "2":
+            tampilkan_kategori()
+            sku = input("Kode SKU (contoh PUL-011): ")
+            id_kat = minta_angka("ID Kategori: ", minimal=1)
+            if id_kat is None:
+                continue
+            nama = input("Nama Barang: ")
+            harga = minta_angka("Harga: ", minimal=1)
+            if harga is None:
+                continue
+            stok = minta_angka("Stok: ", minimal=0)
+            if stok is None:
+                continue
+            sukses, pesan = tambah_barang(sku, id_kat, nama, harga, stok)
+            print(pesan)
+        elif pilih == "3":
+            tampilkan_barang()
+            id_brg = minta_angka("ID Barang yang diubah: ", minimal=1)
+            if id_brg is None:
+                continue
+            harga = minta_angka("Harga baru: ", minimal=1)
+            if harga is None:
+                continue
+            stok = minta_angka("Stok baru: ", minimal=0)
+            if stok is None:
+                continue
+            sukses, pesan = ubah_barang(id_brg, harga, stok)
+            print(pesan)
+        elif pilih == "4":
+            tampilkan_barang()
+            id_brg = minta_angka("ID Barang yang dihapus: ", minimal=1)
+            if id_brg is None:
+                continue
+            sukses, pesan = hapus_barang(id_brg)
+            print(pesan)
+        elif pilih == "0":
+            break
+        else:
+            print("Pilihan tidak ada.")
+
+
+def menu_kategori():
+    while True:
+        print("\n=== KELOLA KATEGORI ATK ===")
+        print("1. Lihat Kategori")
+        print("2. Tambah Kategori")
+        print("0. Kembali")
+        pilih = input("Pilih: ").strip()
+
+        if pilih == "1":
+            tampilkan_kategori()
+        elif pilih == "2":
+            kode = input("Kode Kategori (contoh CAT-BARU): ")
+            nama = input("Nama Kategori: ")
+            sukses, pesan = tambah_kategori(kode, nama)
+            print(pesan)
+        elif pilih == "0":
+            break
+        else:
+            print("Pilihan tidak ada.")
+
+
+def main():
+    while True:
+        print("\n=== APLIKASI TOKO ATK ===")
+        print("1. Kelola Barang ATK")
+        print("2. Kelola Kategori ATK")
+        print("0. Keluar")
+        pilih = input("Pilih menu: ").strip()
+
+        if pilih == "1":
+            menu_barang()
+        elif pilih == "2":
+            menu_kategori()
+        elif pilih == "0":
+            print("Program selesai. Sampai jumpa!")
+            break
+        else:
+            print("Pilihan tidak valid.")
+
+
+if __name__ == "__main__":
+    main()
