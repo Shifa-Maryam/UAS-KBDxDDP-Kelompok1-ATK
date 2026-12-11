@@ -158,6 +158,7 @@ def main():
         print("\n=== APLIKASI TOKO ATK ===")
         print("1. Kelola Barang ATK")
         print("2. Kelola Kategori ATK")
+        print("3. Transaksi Penjualan")
         print("0. Keluar")
         pilih = input("Pilih menu: ").strip()
 
