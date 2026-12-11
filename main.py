@@ -1,3 +1,9 @@
+from services.report_service import (
+    barang_stok_menipis,
+    rekap_penjualan_barang,
+    rekap_stok_per_kategori,
+)
+
 from services.inventory_service import (
     hapus_barang,
     lihat_semua_barang,
@@ -118,6 +124,7 @@ def menu_kategori():
         else:
             print("Pilihan tidak ada.")
 
+
 def menu_transaksi():
     while True:
         print("\n=== TRANSAKSI PENJUALAN ATK ===")
@@ -153,12 +160,38 @@ def menu_transaksi():
             print("Pilihan tidak ada.")
 
 
+def menu_laporan():
+    print("\n=== LAPORAN TOKO ATK ===")
+
+    print("\n1. Rekap Stok & Nilai Barang per Kategori")
+    for row in rekap_stok_per_kategori():
+        print(
+            f"- {row['kategori']}: {row['jumlah_jenis']} jenis barang | "
+            f"Total stok: {row['total_stok']} | Nilai: Rp{row['nilai_stok']}"
+        )
+
+    print("\n2. Rekap Penjualan per Barang")
+    for row in rekap_penjualan_barang():
+        print(
+            f"- {row['name']}: Terjual {row['total_terjual']} | "
+            f"Pendapatan: Rp{row['total_pendapatan']}"
+        )
+
+    print("\n3. Barang Stok Menipis (<= 5)")
+    low_stock = barang_stok_menipis(5)
+    if not low_stock:
+        print("- Semua stok aman.")
+    for row in low_stock:
+        print(f"- {row['name']}: sisa {row['stock']} buah")
+
+
 def main():
     while True:
         print("\n=== APLIKASI TOKO ATK ===")
         print("1. Kelola Barang ATK")
         print("2. Kelola Kategori ATK")
         print("3. Transaksi Penjualan")
+        print("4. Laporan")
         print("0. Keluar")
         pilih = input("Pilih menu: ").strip()
 
@@ -168,6 +201,8 @@ def main():
             menu_kategori()
         elif pilih == "3":
             menu_transaksi()
+        elif pilih == "4":
+            menu_laporan()
         elif pilih == "0":
             print("Program selesai. Sampai jumpa!")
             break
