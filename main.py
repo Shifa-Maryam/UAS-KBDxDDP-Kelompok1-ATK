@@ -1,9 +1,3 @@
-from services.report_service import (
-    barang_stok_menipis,
-    rekap_penjualan_barang,
-    rekap_stok_per_kategori,
-)
-
 from services.inventory_service import (
     hapus_barang,
     lihat_semua_barang,
@@ -12,7 +6,11 @@ from services.inventory_service import (
     tambah_kategori,
     ubah_barang,
 )
-
+from services.report_service import (
+    barang_stok_menipis,
+    rekap_penjualan_barang,
+    rekap_stok_per_kategori,
+)
 from services.transaction_service import buat_transaksi, lihat_riwayat_transaksi
 
 
