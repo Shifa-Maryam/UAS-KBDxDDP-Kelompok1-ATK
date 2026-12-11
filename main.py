@@ -7,6 +7,8 @@ from services.inventory_service import (
     ubah_barang,
 )
 
+from services.transaction_service import buat_transaksi, lihat_riwayat_transaksi
+
 
 def minta_angka(pesan, minimal=None):
     teks = input(pesan).strip()
@@ -116,6 +118,40 @@ def menu_kategori():
         else:
             print("Pilihan tidak ada.")
 
+def menu_transaksi():
+    while True:
+        print("\n=== TRANSAKSI PENJUALAN ATK ===")
+        print("1. Catat Transaksi Baru")
+        print("2. Lihat Riwayat Transaksi")
+        print("0. Kembali")
+        pilih = input("Pilih: ").strip()
+
+        if pilih == "1":
+            tampilkan_barang()
+            id_brg = minta_angka("ID Barang: ", minimal=1)
+            if id_brg is None:
+                continue
+            jumlah = minta_angka("Jumlah beli: ", minimal=1)
+            if jumlah is None:
+                continue
+            sukses, pesan = buat_transaksi(id_brg, jumlah)
+            print(pesan)
+        elif pilih == "2":
+            data = lihat_riwayat_transaksi()
+            print("\n--- RIWAYAT TRANSAKSI ---")
+            if not data:
+                print("Belum ada transaksi.")
+                continue
+            for row in data:
+                print(
+                    f"{row['invoice_code']} | {row['name']} | Qty: {row['qty']} | "
+                    f"Total: Rp{row['total_price']} | {row['created_at']}"
+                )
+        elif pilih == "0":
+            break
+        else:
+            print("Pilihan tidak ada.")
+
 
 def main():
     while True:
@@ -129,6 +165,8 @@ def main():
             menu_barang()
         elif pilih == "2":
             menu_kategori()
+        elif pilih == "3":
+            menu_transaksi()
         elif pilih == "0":
             print("Program selesai. Sampai jumpa!")
             break
