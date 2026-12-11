@@ -1,12 +1,13 @@
 from datetime import datetime
-from db import get_connection
+from db import db_connection
+import mysql.connector
 
 
 def buat_transaksi(item_id, jumlah):
     if jumlah <= 0:
         return False, "Jumlah beli harus lebih dari 0."
 
-    conn = get_connection()
+    conn = db_connection()
     cursor = conn.cursor(dictionary=True)
 
     cursor.execute("SELECT id, name, price, stock FROM items WHERE id = %s", (item_id,))
@@ -45,7 +46,7 @@ def buat_transaksi(item_id, jumlah):
 
 
 def lihat_riwayat_transaksi():
-    conn = get_connection()
+    conn = db_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute(
         """
