@@ -1,20 +1,64 @@
-﻿# Aplikasi TUI Toko ATK
+﻿Aplikasi TUI Toko ATK
 
-Proyek aplikasi **Text-based User Interface (TUI)** untuk pengelolaan inventaris barang ATK, kategori, transaksi penjualan, dan laporan yang terintegrasi dengan database **MySQL**.
+(a) Deskripsi Aplikasi dan Studi Kasus
+Aplikasi Text-based User Interface (TUI) Toko ATK ini dibuat menggunakan Python dan MySQL untuk membantu pengelolaan operasional toko Alat Tulis Kantor (ATK) lewat terminal.
 
-## Lingkungan & Konfigurasi Uji
-- **Repositori / Branch:** `UAS-KBDxDDP-Kelompok1-ATK` (`anggota4-readme-testing`)
-- **Bahasa & Runtime:** Python 3.10
-- **Database:** MySQL (Laragon), database `uas_kbd_ddp_atk` (disalin dari `atk_capstone`)
+Studi kasus yang diangkat adalah pencatatan inventaris dan penjualan harian toko ATK, mulai dari manajemen data barang (tambah, lihat, ubah harga/stok, hapus), pengelolaan kategori barang, pencatatan transaksi penjualan yang otomatis mengurangi stok dan menyimpan riwayat transaksi, hingga laporan rekapitulasi stok, penjualan, dan barang dengan stok menipis.
 
-## Kendala Lingkungan yang Diatasi
-1. **Koneksi MySQL Gagal (`10061`):** Layanan MySQL di Laragon belum aktif saat awal pengujian -> diatasi dengan menyalakan layanan MySQL pada Laragon.
-2. **Database Belum Tersedia (`Unknown database 'uas_kbd_ddp_atk'`):** Diatasi dengan membuat database `uas_kbd_ddp_atk` di MySQL lokal.
-3. **Tabel Belum Ada (`Table 'uas_kbd_ddp_atk.items' doesn't exist`):** Diatasi dengan menyalin struktur dan data dari `atk_capstone` ke `uas_kbd_ddp_atk`.
+(b) Struktur Basis Data (Daftar Tabel dan Relasinya)
+Basis data yang digunakan adalah MySQL (database pengujian: uas_kbd_ddp_atk).
 
-## Hasil Pengujian Fungsional
-- **Menu Utama & Keluar (`0`):** Navigasi menu berjalan lancar, input tidak valid tertangani tanpa *crash*, dan keluar program menampilkan pesan penutup bersih (`Program selesai. Sampai jumpa!`).
-- **Kelola Barang ATK (`1`):** *Lihat Barang*, *Tambah Barang* (termasuk validasi SKU/kategori tidak valid), *Ubah Harga & Stok*, dan *Hapus Barang* (termasuk validasi ID tidak ditemukan seperti `22`) berjalan sesuai harapan.
-- **Kelola Kategori ATK (`2`):** *Lihat Kategori* dan *Tambah Kategori* (contoh `CAT-NAO` / `Hardware`) berhasil disimpan dan tampil pada daftar kategori.
-- **Transaksi Penjualan (`3`):** Pencatatan transaksi baru menghasilkan nomor nota otomatis & total pembayaran yang sesuai, muncul di *Riwayat Transaksi*, dan otomatis mengurangi stok barang terkait.
-- **Laporan (`4`):** Menampilkan rekap stok & nilai per kategori, rekap penjualan per barang, serta daftar barang stok menipis (`<= 5`) sesuai data terkini.
+Daftar Tabel:
+- categories: menyimpan data kategori barang ATK (id, kode kategori, nama kategori).
+- items: menyimpan data barang ATK (id, sku, category_id, nama barang, harga, stok).
+- transactions dan transaction_items: menyimpan data transaksi penjualan (id, nomor nota, tanggal transaksi, item terjual, jumlah, total pembayaran).
+
+Relasi Antar-Tabel:
+- Tabel categories berelasi One-to-Many dengan tabel items melalui kolom foreign key kategori sehingga satu kategori dapat mencakup banyak barang ATK.
+- Tabel items berelasi One-to-Many dengan tabel transaksi sehingga setiap transaksi penjualan mencatat barang yang dibeli dan otomatis mengurangi stok pada tabel items.
+
+(c) Daftar Fitur Disertai Tangkapan Layar
+
+1. Menu Utama dan Navigasi (Menu 0 - 4)
+Menampilkan pilihan menu Kelola Barang ATK (1), Kelola Kategori ATK (2), Transaksi Penjualan (3), Laporan (4), dan Keluar (0), dilengkapi validasi input.
+![Menu Utama dan Keluar](screenshots/menu-keluar.png)
+
+2. Kelola Barang ATK (Menu 1)
+Menampilkan daftar barang, menambah barang baru beserta validasi kategori/SKU, mengubah harga dan stok barang, serta menghapus barang beserta validasi ID barang.
+![Kelola Barang ATK](screenshots/kelola-barang.png)
+
+3. Kelola Kategori ATK (Menu 2)
+Menampilkan daftar kategori barang dan menambahkan kategori baru ke dalam database.
+![Kelola Kategori ATK](screenshots/kelola-kategori.png)
+
+4. Transaksi Penjualan (Menu 3)
+Mencatat transaksi penjualan baru dengan nomor nota otomatis dan perhitungan total harga, menampilkan riwayat transaksi, serta mengurangi stok barang terkait secara otomatis.
+![Transaksi Penjualan](screenshots/transaksi.png)
+
+5. Laporan Toko ATK (Menu 4)
+Menampilkan rekapitulasi stok dan nilai barang per kategori, rekap penjualan per barang, serta daftar barang dengan stok menipis (<= 5).
+![Laporan Toko ATK](screenshots/laporan.png)
+
+(d) Pembagian Tugas Setiap Anggota
+- Anggota 1: Nama Anggota 1 (Branch: nama-branch-1) - Tugas Anggota 1
+- Anggota 2: Nama Anggota 2 (Branch: nama-branch-2) - Tugas Anggota 2
+- Anggota 3: Nama Anggota 3 (Branch: nama-branch-3) - Tugas Anggota 3
+- Anggota 4: Naoki (Branch: anggota4-readme-testing) - Penyusunan dokumentasi README.md, pengujian fungsional aplikasi, serta pengecekan koneksi dan alur database.
+
+(e) Cara Instalasi dan Cara Menjalankan Aplikasi
+
+Instalasi:
+1. Clone repository kelompok ke komputer lokal:
+   git clone https://github.com/Shifa-Maryam/UAS-KBDxDDP-Kelompok1-ATK.git
+   cd UAS-KBDxDDP-Kelompok1-ATK
+
+2. Install library Python yang dibutuhkan:
+   pip install -r requirements.txt
+
+3. Aktifkan layanan MySQL lokal (misalnya melalui Laragon), lalu siapkan database dan tabel sesuai konfigurasi koneksi pada file db.py (pada pengujian digunakan database uas_kbd_ddp_atk).
+
+Cara Menjalankan Aplikasi:
+1. Buka terminal atau PowerShell pada folder proyek UAS-KBDxDDP-Kelompok1-ATK.
+2. Pastikan service MySQL sudah aktif.
+3. Jalankan perintah:
+   python main.py
