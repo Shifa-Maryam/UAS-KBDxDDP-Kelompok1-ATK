@@ -40,10 +40,10 @@ Menampilkan rekapitulasi stok dan nilai barang per kategori, rekap penjualan per
 ![Laporan Toko ATK](screenshots/laporan.png)
 
 (d) Pembagian Tugas Setiap Anggota
-- Anggota 1: Nama Anggota 1 (Branch: nama-branch-1) - Tugas Anggota 1
-- Anggota 2: Nama Anggota 2 (Branch: nama-branch-2) - Tugas Anggota 2
-- Anggota 3: Nama Anggota 3 (Branch: nama-branch-3) - Tugas Anggota 3
-- Anggota 4: Naoki (Branch: anggota4-readme-testing) - Penyusunan dokumentasi README.md, pengujian fungsional aplikasi, serta pengecekan koneksi dan alur database.
+- Anggota 1 - Shifa (Pengkodean Fitur Inti TUI & CRUD Barang/Kategori): Membangun kerangka aplikasi TUI (main.py) dengan perulangan menu utama dan opsi keluar, validasi input pengguna, serta fitur CRUD kategori dan barang ATK (inventory_service.py) termasuk cek keunikan SKU dan relasi kategori (JOIN). Output: main.py, services/inventory_service.py, tabel categories dan items (sql/schema.sql), serta commit di branch sendiri dan PR.
+- Anggota 2 - Mudi (Pengkodean Fitur Transaksi Penjualan ATK): Membangun fitur pencatatan transaksi penjualan (transaction_service.py), validasi ketersediaan stok, pengurangan stok otomatis saat transaksi berhasil, perhitungan total harga, dan riwayat transaksi menggunakan parameterized query. Output: services/transaction_service.py, tabel transactions (sql/schema.sql), skrip data sampel INSERT minimal 10 baris (sql/seed.sql), serta commit di branch sendiri dan PR.
+- Anggota 3 - Shintya (Pengkodean Fitur Laporan & Query Agregasi): Membangun fitur laporan (report_service.py) yang memanfaatkan agregasi dan GROUP BY (rekap nilai aset dan stok per kategori, rekap penjualan per barang, serta daftar barang stok menipis) dan menyusun query SQL analitik. Output: services/report_service.py, skrip query JOIN dan GROUP BY (sql/queries.sql), serta commit di branch sendiri dan PR.
+- Anggota 4 - Naoki (Branch: anggota4-readme-testing) (Laporan README.md & Testing Aplikasi): Menyusun laporan lengkap di README.md pada repository kelompok (deskripsi dan studi kasus ATK, struktur tabel dan relasi, daftar fitur dan tangkapan layar, pembagian tugas, serta cara instalasi dan menjalankan aplikasi), merapikan dokumentasi poin c, dan melakukan pengujian menyeluruh (CRUD, validasi input, transaksi dan stok, laporan, serta alur GitHub branch/PR). Output: README.md lengkap, catatan hasil pengujian dan tangkapan layar fitur, serta commit di branch sendiri dan PR.
 
 (e) Cara Instalasi dan Cara Menjalankan Aplikasi
 
