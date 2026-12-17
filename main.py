@@ -1,10 +1,12 @@
 from services.inventory_service import (
     hapus_barang,
+    hapus_kategori,
     lihat_semua_barang,
     lihat_semua_kategori,
     tambah_barang,
     tambah_kategori,
     ubah_barang,
+    ubah_kategori,
 )
 from services.report_service import (
     barang_stok_menipis,
@@ -107,6 +109,8 @@ def menu_kategori():
         print("\n=== KELOLA KATEGORI ATK ===")
         print("1. Lihat Kategori")
         print("2. Tambah Kategori")
+        print("3. Ubah Kategori")
+        print("4. Hapus Kategori")
         print("0. Kembali")
         pilih = input("Pilih: ").strip()
 
@@ -117,6 +121,22 @@ def menu_kategori():
             nama = input("Nama Kategori: ")
             sukses, pesan = tambah_kategori(kode, nama)
             print(pesan)
+        elif pilih == "3":
+            tampilkan_kategori()
+            id_kat = minta_angka("ID Kategori yang diubah: ", minimal=1)
+            if id_kat is None:
+                continue
+            kode_baru = input("Kode Kategori baru: ")
+            nama_baru = input("Nama Kategori baru: ")
+            sukses, pesan = ubah_kategori(id_kat, kode_baru, nama_baru)
+            print(pesan)
+        elif pilih == "4":
+            tampilkan_kategori()
+            id_kat = minta_angka("ID Kategori yang dihapus: ", minimal=1)
+            if id_kat is None:
+                continue
+            sukses, pesan = hapus_kategori(id_kat)
+            print(pesan)
         elif pilih == "0":
             break
         else:
@@ -126,32 +146,67 @@ def menu_kategori():
 def menu_transaksi():
     while True:
         print("\n=== TRANSAKSI PENJUALAN ATK ===")
-        print("1. Catat Transaksi Baru")
+        print("1. Catat Transaksi Baru (Multi-Item)")
         print("2. Lihat Riwayat Transaksi")
         print("0. Kembali")
         pilih = input("Pilih: ").strip()
 
         if pilih == "1":
-            tampilkan_barang()
-            id_brg = minta_angka("ID Barang: ", minimal=1)
-            if id_brg is None:
+            keranjang = []
+            while True:
+                tampilkan_barang()
+                id_brg = minta_angka(
+                    "ID Barang (ketik 0 untuk selesai/bayar): ", minimal=0
+                )
+                if id_brg is None:
+                    continue
+                if id_brg == 0:
+                    break
+
+                jumlah = minta_angka("Jumlah beli: ", minimal=1)
+                if jumlah is None:
+                    continue
+
+                sudah_ada = False
+                for item in keranjang:
+                    if item["item_id"] == id_brg:
+                        item["qty"] += jumlah
+                        sudah_ada = True
+                        break
+                if not sudah_ada:
+                    keranjang.append({"item_id": id_brg, "qty": jumlah})
+
+                print(
+                    f"-> Barang ditambahkan ke keranjang ({len(keranjang)} jenis barang)."
+                )
+
+            if not keranjang:
+                print("Transaksi dibatalkan (keranjang kosong).")
                 continue
-            jumlah = minta_angka("Jumlah beli: ", minimal=1)
-            if jumlah is None:
-                continue
-            sukses, pesan = buat_transaksi(id_brg, jumlah)
+
+            sukses, pesan = buat_transaksi(keranjang)
             print(pesan)
+
         elif pilih == "2":
             data = lihat_riwayat_transaksi()
             print("\n--- RIWAYAT TRANSAKSI ---")
             if not data:
                 print("Belum ada transaksi.")
                 continue
+
+            nota_saat_ini = None
             for row in data:
+                if row["invoice_code"] != nota_saat_ini:
+                    nota_saat_ini = row["invoice_code"]
+                    print(
+                        f"\n[{row['invoice_code']}] Tanggal: {row['created_at']} | "
+                        f"Total Nota: Rp{row['total_amount']}"
+                    )
                 print(
-                    f"{row['invoice_code']} | {row['name']} | Qty: {row['qty']} | "
-                    f"Total: Rp{row['total_price']} | {row['created_at']}"
+                    f"   - {row['item_name']} | {row['qty']} x Rp{row['unit_price']} "
+                    f"= Rp{row['subtotal']}"
                 )
+
         elif pilih == "0":
             break
         else:

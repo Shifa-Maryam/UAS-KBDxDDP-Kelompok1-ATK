@@ -1,6 +1,7 @@
 from db import db_connection
 import mysql.connector
 
+
 def lihat_semua_kategori():
     conn = db_connection()
     cursor = conn.cursor(dictionary=True)
@@ -29,6 +30,47 @@ def tambah_kategori(kode, nama):
         return True, "Kategori berhasil ditambahkan."
     except mysql.connector.IntegrityError:
         return False, "Kode kategori sudah ada, gunakan kode lain."
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def ubah_kategori(category_id, kode_baru, nama_baru):
+    kode_baru = kode_baru.strip().upper()
+    nama_baru = nama_baru.strip()
+
+    if kode_baru == "" or nama_baru == "":
+        return False, "Kode dan nama kategori baru tidak boleh kosong."
+
+    conn = db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "UPDATE categories SET code = %s, name = %s WHERE id = %s",
+            (kode_baru, nama_baru, category_id),
+        )
+        conn.commit()
+        if cursor.rowcount == 0:
+            return False, "ID kategori tidak ditemukan."
+        return True, "Kategori berhasil diubah."
+    except mysql.connector.IntegrityError:
+        return False, "Kode kategori sudah digunakan oleh kategori lain."
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def hapus_kategori(category_id):
+    conn = db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("DELETE FROM categories WHERE id = %s", (category_id,))
+        conn.commit()
+        if cursor.rowcount == 0:
+            return False, "ID kategori tidak ditemukan."
+        return True, "Kategori berhasil dihapus."
+    except mysql.connector.IntegrityError:
+        return False, "Kategori tidak bisa dihapus karena masih digunakan oleh data barang."
     finally:
         cursor.close()
         conn.close()

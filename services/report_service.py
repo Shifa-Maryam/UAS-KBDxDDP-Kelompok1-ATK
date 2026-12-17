@@ -28,10 +28,10 @@ def rekap_penjualan_barang():
     cursor.execute(
         """
         SELECT items.name,
-               COALESCE(SUM(transactions.qty), 0) AS total_terjual,
-               COALESCE(SUM(transactions.total_price), 0) AS total_pendapatan
+               COALESCE(SUM(td.qty), 0) AS total_terjual,
+               COALESCE(SUM(td.subtotal), 0) AS total_pendapatan
         FROM items
-        LEFT JOIN transactions ON items.id = transactions.item_id
+        LEFT JOIN transaction_details td ON items.id = td.item_id
         GROUP BY items.id, items.name
         ORDER BY total_pendapatan DESC
         """
