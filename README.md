@@ -6,7 +6,7 @@ Aplikasi Text-based User Interface (TUI) Toko ATK ini dibuat menggunakan Python 
 Studi kasus yang diangkat adalah pencatatan inventaris dan penjualan harian toko ATK, mulai dari manajemen data barang (tambah, lihat, ubah harga/stok, hapus), pengelolaan kategori barang, pencatatan transaksi penjualan yang otomatis mengurangi stok dan menyimpan riwayat transaksi, hingga laporan rekapitulasi stok, penjualan, dan barang dengan stok menipis.
 
 (b) Struktur Basis Data (Daftar Tabel dan Relasinya)
-Basis data yang digunakan adalah MySQL (database pengujian: uas_kbd_ddp_atk).
+Basis data yang digunakan adalah MySQL (database pengujian: db_toko_atk).
 
 Daftar Tabel:
 - categories: menyimpan data kategori barang ATK (id, kode kategori, nama kategori).
@@ -55,7 +55,7 @@ Instalasi:
 2. Install library Python yang dibutuhkan:
    pip install -r requirements.txt
 
-3. Aktifkan layanan MySQL lokal (misalnya melalui Laragon), lalu siapkan database dan tabel sesuai konfigurasi koneksi pada file db.py (pada pengujian digunakan database uas_kbd_ddp_atk).
+3. Aktifkan layanan MySQL lokal (misalnya melalui Laragon), lalu siapkan database dan tabel sesuai konfigurasi koneksi pada file db.py (pada pengujian digunakan database db_toko_atk).
 
 Cara Menjalankan Aplikasi:
 1. Buka terminal atau PowerShell pada folder proyek UAS-KBDxDDP-Kelompok1-ATK.

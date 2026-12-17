@@ -1,9 +1,13 @@
 from db import db_connection
 
 
+# pola umum laporan: jalankan query baca-saja, ambil semua hasil, lalu tutup cursor dan koneksi.
+# fungsi COALESCE mengganti hasil kosong bernilai NULL dengan 0 agar angka laporan mudah dibaca.
 def rekap_stok_per_kategori():
+    # ringkas jumlah jenis barang, jumlah stok, dan perkiraan nilai stok tiap kategori.
     conn = db_connection()
     cursor = conn.cursor(dictionary=True)
+    # left join menjaga kategori tetap muncul meskipun belum memiliki barang.
     cursor.execute(
         """
         SELECT categories.name AS kategori,
@@ -23,8 +27,10 @@ def rekap_stok_per_kategori():
 
 
 def rekap_penjualan_barang():
+    # hitung kuantitas dan pendapatan dari rincian transaksi untuk setiap barang.
     conn = db_connection()
     cursor = conn.cursor(dictionary=True)
+    # left join membuat barang yang belum pernah terjual tetap masuk ke laporan.
     cursor.execute(
         """
         SELECT items.name,
@@ -43,6 +49,7 @@ def rekap_penjualan_barang():
 
 
 def barang_stok_menipis(batas=5):
+    # cari barang dengan stok sama dengan atau di bawah batas yang diberikan.
     conn = db_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute(
