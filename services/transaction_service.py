@@ -4,6 +4,8 @@ from db import db_connection
 import mysql.connector
 
 
+# modul ini menangani transaksi belanja dan riwayatnya.
+# proses pembelian memakai transaksi database agar stok dan catatan penjualan berhasil disimpan bersama atau dibatalkan bersama.
 def buat_transaksi(keranjang):
     """
     Parameter keranjang berupa list of dict:
@@ -12,19 +14,23 @@ def buat_transaksi(keranjang):
     if not keranjang:
         return False, "Keranjang belanja tidak boleh kosong."
 
+    # cursor berbentuk dictionary supaya nilai kolom bisa diakses dengan nama kolom.
     conn = db_connection()
     cursor = conn.cursor(dictionary=True)
 
     try:
+        # Mulai transaksi database secara eksplisit
         conn.start_transaction()
 
         total_belanja = 0
         detail_valid = []
 
+        # 1. Validasi semua barang dan kunci baris stok (FOR UPDATE)
         for item in keranjang:
             item_id = item["item_id"]
             qty = item["qty"]
 
+            # jumlah pembelian harus positif sebelum data stok diperiksa.
             if qty <= 0:
                 conn.rollback()
                 return False, "Jumlah beli setiap barang harus lebih dari 0."
@@ -35,6 +41,7 @@ def buat_transaksi(keranjang):
             )
             barang = cursor.fetchone()
 
+            # hentikan transaksi jika barang tidak ada atau stoknya tidak mencukupi.
             if barang is None:
                 conn.rollback()
                 return False, f"Barang dengan ID {item_id} tidak ditemukan."
@@ -46,6 +53,7 @@ def buat_transaksi(keranjang):
                     f"Stok '{barang['name']}' tidak cukup! Tersisa: {barang['stock']}.",
                 )
 
+            # hitung subtotal per barang dan kumpulkan data yang lolos validasi.
             subtotal = barang["price"] * qty
             total_belanja += subtotal
             detail_valid.append(
@@ -57,6 +65,7 @@ def buat_transaksi(keranjang):
                 }
             )
 
+        # 2. Buat Header Nota dengan akhiran acak agar anti-bentrok
         suffix = uuid.uuid4().hex[:4].upper()
         kode_nota = f"INV-{datetime.now().strftime('%Y%m%d%H%M%S')}-{suffix}"
 
@@ -64,8 +73,10 @@ def buat_transaksi(keranjang):
             "INSERT INTO transactions (invoice_code, total_amount) VALUES (%s, %s)",
             (kode_nota, total_belanja),
         )
+        # id yang baru dibuat dipakai untuk menghubungkan semua rincian pembelian.
         transaction_id = cursor.lastrowid
 
+        # 3. Simpan rincian barang & kurangi stok
         for d in detail_valid:
             cursor.execute(
                 """
@@ -81,27 +92,33 @@ def buat_transaksi(keranjang):
                     d["subtotal"],
                 ),
             )
+            # stok dikurangi setelah rincian barang masuk ke nota.
             cursor.execute(
                 "UPDATE items SET stock = stock - %s WHERE id = %s",
                 (d["qty"], d["item_id"]),
             )
 
+        # commit mengesahkan seluruh perubahan jika semua langkah berhasil.
         conn.commit()
         return True, f"Transaksi berhasil! Nota: {kode_nota}, Total: Rp{total_belanja}"
 
     except mysql.connector.Error as err:
+        # rollback membatalkan perubahan jika database mengalami kesalahan.
         conn.rollback()
         return False, f"Terjadi kesalahan database: {err}"
     finally:
+        # sumber daya ditutup baik transaksi berhasil maupun gagal.
         cursor.close()
         conn.close()
 
 
 def lihat_riwayat_transaksi():
+    # ambil nota beserta rincian barang; satu nota dapat muncul pada beberapa baris.
     conn = db_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute(
         """
+        -- JOIN menghubungkan nota, detail pembelian, dan nama barangnya.
         SELECT t.invoice_code, t.created_at, t.total_amount,
                i.name AS item_name, td.qty, td.unit_price, td.subtotal
         FROM transactions t
