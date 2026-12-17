@@ -1,3 +1,8 @@
+from rich.align import Align
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
 from services.inventory_service import (
     hapus_barang,
     hapus_kategori,
@@ -15,50 +20,69 @@ from services.report_service import (
 )
 from services.transaction_service import buat_transaksi, lihat_riwayat_transaksi
 
+console = Console()
+
 
 def minta_angka(pesan, minimal=None):
     teks = input(pesan).strip()
     if not teks.isdigit():
-        print("Input harus berupa angka!")
+        console.print("Input harus berupa angka!", style="red")
         return None
     angka = int(teks)
     if minimal is not None and angka < minimal:
-        print(f"Angka minimal adalah {minimal}.")
+        console.print(f"Angka minimal adalah {minimal}.", style="red")
         return None
     return angka
 
 
 def tampilkan_kategori():
     data = lihat_semua_kategori()
-    print("\n--- DAFTAR KATEGORI ATK ---")
+    console.print("\n--- DAFTAR KATEGORI ATK ---", style="bold blue")
     if not data:
-        print("Belum ada data kategori.")
+        console.print("Belum ada data kategori.", style="yellow")
         return
+    tabel = Table(header_style="bold white")
+    tabel.add_column("ID")
+    tabel.add_column("Kode")
+    tabel.add_column("Nama")
     for row in data:
-        print(f"ID: {row['id']} | Kode: {row['code']} | Nama: {row['name']}")
+        tabel.add_row(str(row["id"]), str(row["code"]), str(row["name"]))
+    console.print(tabel)
 
 
 def tampilkan_barang():
     data = lihat_semua_barang()
-    print("\n--- DAFTAR BARANG ATK ---")
+    console.print("\n--- DAFTAR BARANG ATK ---", style="bold blue")
     if not data:
-        print("Belum ada data barang.")
+        console.print("Belum ada data barang.", style="yellow")
         return
+    tabel = Table(header_style="bold white")
+    tabel.add_column("ID")
+    tabel.add_column("SKU")
+    tabel.add_column("Nama")
+    tabel.add_column("Kategori")
+    tabel.add_column("Harga")
+    tabel.add_column("Stok")
     for row in data:
-        print(
-            f"ID: {row['id']} | SKU: {row['sku']} | {row['name']} "
-            f"({row['kategori']}) | Harga: Rp{row['price']} | Stok: {row['stock']}"
+        tabel.add_row(
+            str(row["id"]),
+            str(row["sku"]),
+            str(row["name"]),
+            str(row["kategori"]),
+            f"Rp{row['price']}",
+            str(row["stock"]),
         )
+    console.print(tabel)
 
 
 def menu_barang():
     while True:
-        print("\n=== KELOLA BARANG ATK ===")
-        print("1. Lihat Barang")
-        print("2. Tambah Barang")
-        print("3. Ubah Harga & Stok")
-        print("4. Hapus Barang")
-        print("0. Kembali")
+        console.print(Panel(Align.center("KELOLA BARANG ATK"), style="bold blue"))
+        console.print("[blue]1.[/blue] Lihat Barang")
+        console.print("[blue]2.[/blue] Tambah Barang")
+        console.print("[blue]3.[/blue] Ubah Harga & Stok")
+        console.print("[blue]4.[/blue] Hapus Barang")
+        console.print("[blue]0.[/blue] Kembali")
         pilih = input("Pilih: ").strip()
 
         if pilih == "1":
@@ -77,7 +101,7 @@ def menu_barang():
             if stok is None:
                 continue
             sukses, pesan = tambah_barang(sku, id_kat, nama, harga, stok)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
         elif pilih == "3":
             tampilkan_barang()
             id_brg = minta_angka("ID Barang yang diubah: ", minimal=1)
@@ -90,28 +114,28 @@ def menu_barang():
             if stok is None:
                 continue
             sukses, pesan = ubah_barang(id_brg, harga, stok)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
         elif pilih == "4":
             tampilkan_barang()
             id_brg = minta_angka("ID Barang yang dihapus: ", minimal=1)
             if id_brg is None:
                 continue
             sukses, pesan = hapus_barang(id_brg)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
         elif pilih == "0":
             break
         else:
-            print("Pilihan tidak ada.")
+            console.print("Pilihan tidak ada.", style="red")
 
 
 def menu_kategori():
     while True:
-        print("\n=== KELOLA KATEGORI ATK ===")
-        print("1. Lihat Kategori")
-        print("2. Tambah Kategori")
-        print("3. Ubah Kategori")
-        print("4. Hapus Kategori")
-        print("0. Kembali")
+        console.print(Panel(Align.center("KELOLA KATEGORI ATK"), style="bold blue"))
+        console.print("[blue]1.[/blue] Lihat Kategori")
+        console.print("[blue]2.[/blue] Tambah Kategori")
+        console.print("[blue]3.[/blue] Ubah Kategori")
+        console.print("[blue]4.[/blue] Hapus Kategori")
+        console.print("[blue]0.[/blue] Kembali")
         pilih = input("Pilih: ").strip()
 
         if pilih == "1":
@@ -120,7 +144,7 @@ def menu_kategori():
             kode = input("Kode Kategori (contoh CAT-BARU): ")
             nama = input("Nama Kategori: ")
             sukses, pesan = tambah_kategori(kode, nama)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
         elif pilih == "3":
             tampilkan_kategori()
             id_kat = minta_angka("ID Kategori yang diubah: ", minimal=1)
@@ -129,26 +153,26 @@ def menu_kategori():
             kode_baru = input("Kode Kategori baru: ")
             nama_baru = input("Nama Kategori baru: ")
             sukses, pesan = ubah_kategori(id_kat, kode_baru, nama_baru)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
         elif pilih == "4":
             tampilkan_kategori()
             id_kat = minta_angka("ID Kategori yang dihapus: ", minimal=1)
             if id_kat is None:
                 continue
             sukses, pesan = hapus_kategori(id_kat)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
         elif pilih == "0":
             break
         else:
-            print("Pilihan tidak ada.")
+            console.print("Pilihan tidak ada.", style="red")
 
 
 def menu_transaksi():
     while True:
-        print("\n=== TRANSAKSI PENJUALAN ATK ===")
-        print("1. Catat Transaksi Baru (Multi-Item)")
-        print("2. Lihat Riwayat Transaksi")
-        print("0. Kembali")
+        console.print(Panel(Align.center("TRANSAKSI PENJUALAN ATK"), style="bold blue"))
+        console.print("[blue]1.[/blue] Catat Transaksi Baru (Multi-Item)")
+        console.print("[blue]2.[/blue] Lihat Riwayat Transaksi")
+        console.print("[blue]0.[/blue] Kembali")
         pilih = input("Pilih: ").strip()
 
         if pilih == "1":
@@ -176,76 +200,113 @@ def menu_transaksi():
                 if not sudah_ada:
                     keranjang.append({"item_id": id_brg, "qty": jumlah})
 
-                print(
-                    f"-> Barang ditambahkan ke keranjang ({len(keranjang)} jenis barang)."
+                console.print(
+                    f"-> Barang ditambahkan ke keranjang ({len(keranjang)} jenis barang).",
+                    style="blue",
                 )
 
             if not keranjang:
-                print("Transaksi dibatalkan (keranjang kosong).")
+                console.print("Transaksi dibatalkan (keranjang kosong).", style="yellow")
                 continue
 
             sukses, pesan = buat_transaksi(keranjang)
-            print(pesan)
+            console.print(pesan, style="green" if sukses else "red", markup=False)
 
         elif pilih == "2":
             data = lihat_riwayat_transaksi()
-            print("\n--- RIWAYAT TRANSAKSI ---")
+            console.print("\n--- RIWAYAT TRANSAKSI ---", style="bold blue")
             if not data:
-                print("Belum ada transaksi.")
+                console.print("Belum ada transaksi.", style="yellow")
                 continue
+
+            tabel = Table(header_style="bold white")
+            tabel.add_column("Nota")
+            tabel.add_column("Tanggal")
+            tabel.add_column("Barang")
+            tabel.add_column("Qty")
+            tabel.add_column("Harga")
+            tabel.add_column("Subtotal")
+            tabel.add_column("Total Nota")
 
             nota_saat_ini = None
             for row in data:
                 if row["invoice_code"] != nota_saat_ini:
                     nota_saat_ini = row["invoice_code"]
-                    print(
-                        f"\n[{row['invoice_code']}] Tanggal: {row['created_at']} | "
-                        f"Total Nota: Rp{row['total_amount']}"
-                    )
-                print(
-                    f"   - {row['item_name']} | {row['qty']} x Rp{row['unit_price']} "
-                    f"= Rp{row['subtotal']}"
+                    tabel.add_section()
+                    nota = str(row["invoice_code"])
+                    tanggal = str(row["created_at"])
+                    total = f"Rp{row['total_amount']}"
+                else:
+                    nota = tanggal = total = ""
+                tabel.add_row(
+                    nota,
+                    tanggal,
+                    str(row["item_name"]),
+                    str(row["qty"]),
+                    f"Rp{row['unit_price']}",
+                    f"Rp{row['subtotal']}",
+                    total,
                 )
+            console.print(tabel)
 
         elif pilih == "0":
             break
         else:
-            print("Pilihan tidak ada.")
+            console.print("Pilihan tidak ada.", style="red")
 
 
 def menu_laporan():
-    print("\n=== LAPORAN TOKO ATK ===")
+    console.print(Panel(Align.center("LAPORAN UD. DEA ATK"), style="bold blue"))
 
-    print("\n1. Rekap Stok & Nilai Barang per Kategori")
+    console.print("\n1. Rekap Stok & Nilai Barang per Kategori", style="bold blue")
+    tabel = Table(header_style="bold white")
+    tabel.add_column("Kategori")
+    tabel.add_column("Jumlah Jenis")
+    tabel.add_column("Total Stok")
+    tabel.add_column("Nilai")
     for row in rekap_stok_per_kategori():
-        print(
-            f"- {row['kategori']}: {row['jumlah_jenis']} jenis barang | "
-            f"Total stok: {row['total_stok']} | Nilai: Rp{row['nilai_stok']}"
+        tabel.add_row(
+            str(row["kategori"]),
+            str(row["jumlah_jenis"]),
+            str(row["total_stok"]),
+            f"Rp{row['nilai_stok']}",
         )
+    console.print(tabel)
 
-    print("\n2. Rekap Penjualan per Barang")
+    console.print("\n2. Rekap Penjualan per Barang", style="bold blue")
+    tabel = Table(header_style="bold white")
+    tabel.add_column("Barang")
+    tabel.add_column("Terjual")
+    tabel.add_column("Pendapatan")
     for row in rekap_penjualan_barang():
-        print(
-            f"- {row['name']}: Terjual {row['total_terjual']} | "
-            f"Pendapatan: Rp{row['total_pendapatan']}"
+        tabel.add_row(
+            str(row["name"]),
+            str(row["total_terjual"]),
+            f"Rp{row['total_pendapatan']}",
         )
+    console.print(tabel)
 
-    print("\n3. Barang Stok Menipis (<= 5)")
+    console.print("\n3. Barang Stok Menipis (<= 5)", style="bold blue")
     low_stock = barang_stok_menipis(5)
     if not low_stock:
-        print("- Semua stok aman.")
+        console.print("- Semua stok aman.", style="green")
+    tabel = Table(header_style="bold white")
+    tabel.add_column("Barang")
+    tabel.add_column("Sisa Stok")
     for row in low_stock:
-        print(f"- {row['name']}: sisa {row['stock']} buah")
+        tabel.add_row(str(row["name"]), f"{row['stock']} buah")
+    if low_stock:
+        console.print(tabel)
 
 
 def main():
     while True:
-        print("\n=== APLIKASI TOKO ATK ===")
-        print("1. Kelola Barang ATK")
-        print("2. Kelola Kategori ATK")
-        print("3. Transaksi Penjualan")
-        print("4. Laporan")
-        print("0. Keluar")
+        console.print(Panel(Align.center("UD. DEA ATK"), style="bold blue"))
+        console.print("[blue]1.[/blue] Kelola Barang ATK")
+        console.print("[blue]2.[/blue] Kelola Kategori ATK")
+        console.print("[blue]3.[/blue] Transaksi Penjualan")
+        console.print("[blue]4.[/blue] Laporan")
+        console.print("[blue]0.[/blue] Keluar")
         pilih = input("Pilih menu: ").strip()
 
         if pilih == "1":
@@ -257,10 +318,10 @@ def main():
         elif pilih == "4":
             menu_laporan()
         elif pilih == "0":
-            print("Program selesai. Sampai jumpa!")
+            console.print("Program selesai. Sampai jumpa!", style="bold green")
             break
         else:
-            print("Pilihan tidak valid.")
+            console.print("Pilihan tidak valid.", style="red")
 
 
 if __name__ == "__main__":
