@@ -1,8 +1,8 @@
 -- ==========================================
 -- 1. DDL (DATA DEFINITION LANGUAGE)
 -- ==========================================
-CREATE DATABASE IF NOT EXISTS db_toko_atk;
-USE db_toko_atk;
+CREATE DATABASE IF NOT EXISTS uas_kbd_ddp_atk;
+USE uas_kbd_ddp_atk;
 
 DROP TABLE IF EXISTS transaction_details;
 DROP TABLE IF EXISTS transactions;

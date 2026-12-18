@@ -1,25 +1,23 @@
-﻿# Aplikasi TUI Toko ATK
+﻿# Sistem Manajemen TUI Toko ATK
 
-## (a) Deskripsi Aplikasi dan Studi Kasus
-Aplikasi Text-based User Interface (TUI) Toko ATK ini dibuat menggunakan Python dan MySQL untuk membantu pengelolaan operasional toko Alat Tulis Kantor (ATK) melalui terminal.
+## (a) Deskripsi sistem dan Studi Kasus
+sistem Text-based User Interface (TUI) Toko ATK ini dibuat menggunakan Python dan MySQL untuk membantu pengelolaan operasional toko Alat Tulis Kantor (ATK) melalui terminal.
 
 Studi kasus yang diangkat mencakup pencatatan inventaris dan penjualan harian toko ATK: pengelolaan barang (lihat, tambah, ubah harga/stok, hapus), pengelolaan kategori (lihat, tambah, ubah, hapus), transaksi penjualan multi-item (keranjang belanja) dengan pencatatan harga satuan saat transaksi, pengurangan stok otomatis, serta laporan rekapitulasi stok, penjualan, dan peringatan stok menipis.
 
 ## (b) Struktur Basis Data (Daftar Tabel dan Relasinya)
-Basis data yang digunakan adalah MySQL (database: db_toko_atk).
+Basis data yang digunakan adalah MySQL (database: uas_kbd_ddp_atk).
 
 ### Daftar Tabel
 - categories: menyimpan data kategori barang ATK (id, code, name).
 - items: menyimpan data barang ATK (id, sku, category_id, name, price, stock).
-- transactions: menyimpan header nota transaksi penjualan (id, invoice_code, total_amount, created_at).
+- transactions: menyimpan nota transaksi penjualan (id, invoice_code, total_amount, created_at).
 - transaction_details: menyimpan rincian item pada setiap nota transaksi (id, transaction_id, item_id, qty, unit_price, subtotal).
-
-> Catatan: pastikan tipe data, constraint, serta aturan ON DELETE / ON UPDATE dicocokkan langsung dengan skrip SQL terbaru di repository.
 
 ### Relasi Antar-Tabel
 - categories -> items (One-to-Many): melalui category_id pada items untuk mengelompokkan barang berdasarkan kategori.
 - transactions -> transaction_details (One-to-Many): melalui transaction_id agar satu nota dapat memuat beberapa item.
-- items -> transaction_details (One-to-Many): melalui item_id agar barang tercatat pada riwayat penjualan.
+- items -> transaction_details (One-to-Many): melalui item_id agar satu transaton detail memiliki lebih dari satu item
 
 ## (c) Daftar Fitur Disertai Tangkapan Layar
 
@@ -43,32 +41,40 @@ Mencatat transaksi penjualan berbasis keranjang (multi-item), pembuatan kode not
 
 | Alur Transaksi | Tangkapan Layar |
 | :--- | :--- |
-| Input / Proses Transaksi (1) | ![Menu Transaksi 1](screenshots/menu-transaksi.png) |
-| Konfirmasi / Hasil Transaksi (2) | ![Menu Transaksi 2](screenshots/menu-transaksi2.png) |
+| Input / Proses Transaksi | ![Menu Transaksi](screenshots/menu-transaksi.png) |
 | Riwayat Transaksi | ![Riwayat Transaksi](screenshots/riwayat-transaksi.png) |
 
 ### 5. Laporan Toko ATK (Menu 4)
 Menampilkan rekapitulasi stok dan nilai aset per kategori, rekap penjualan per barang, serta daftar barang dengan stok menipis (sesuaikan ambang batas dengan kode terbaru).
 
-![Menu Laporan Toko ATK](screenshots/menu-laporan.png)
+| Alur Laporan | Tangkapan Layar |
+| :--- | :--- |
+| Ringkasan Laporan (1) | ![Menu Laporan 1](screenshots/menu-laporan.png) |
+| Detail Laporan (2) | ![Menu Laporan 2](screenshots/menu-laporan2.png) |
 
 ## (d) Pembagian Tugas Setiap Anggota
-- Anggota 1 - Shifa: Kerangka TUI (main.py), validasi input, dan CRUD kategori/barang (services/inventory_service.py) serta kontribusi skema awal.
-- Anggota 2 - Mudi: Fitur transaksi penjualan (services/transaction_service.py), struktur transaksi/detail transaksi, dan data sampel.
-- Anggota 3 - Shintya: Fitur laporan dan query agregasi (services/report_service.py).
-- Anggota 4 - Naoki (Branch: anggota4-readme-testing): Penyusunan/revisi README.md, pengelolaan tangkapan layar fitur, pengujian aplikasi, serta alur branch/PR di GitHub.
+- Anggota 1 - Shifa: Kerangka TUI (main.py)
+- Anggota 2 - Mudi: Fitur transaksi penjualan (services/transaction_service.py), struktur transaksi/detail transaksi, dan seeder.
+- Anggota 3 - Shintya: Fitur laporan (services/report_service.py).
+- Anggota 4 - Naoki: Pembuatan laporan readme.md.
 
-## (e) Cara Instalasi dan Cara Menjalankan Aplikasi
+## (e) Cara Instalasi dan Cara Menjalankan sistem
 
 ### Instalasi
 1. Clone repository kelompok ke komputer lokal:
    git clone https://github.com/Shifa-Maryam/UAS-KBDxDDP-Kelompok1-ATK.git
    cd UAS-KBDxDDP-Kelompok1-ATK
+   python -m venv .venv
+   # Windows (PowerShell / Command Prompt)
+   .venv\Scripts\activate
+   # macOS / Linux
+   source .venv/bin/activate
+   pip install rich mysql-connector-
 2. Install dependensi Python:
    pip install -r requirements.txt
-3. Aktifkan layanan MySQL lokal (misalnya melalui Laragon), buat/impor skrip SQL terbaru ke database db_toko_atk (cek nama file SQL di repository), lalu sesuaikan konfigurasi koneksi pada db.py.
+3. Aktifkan layanan MySQL lokal (misalnya melalui Laragon) dan jalankan python seed.py
 
-### Cara Menjalankan Aplikasi
+### Cara Menjalankan sistem
 1. Buka terminal (CMD atau PowerShell) di folder proyek UAS-KBDxDDP-Kelompok1-ATK.
 2. Pastikan layanan MySQL aktif.
 3. Jalankan:
