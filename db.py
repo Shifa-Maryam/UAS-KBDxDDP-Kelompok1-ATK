@@ -9,5 +9,5 @@ def db_connection():
         user="root",
         password="",
         # database menentukan nama basis data yang dipakai aplikasi.
-        database="db_toko_atk",
+        database="uas_kbd_ddp_atk",
     )
