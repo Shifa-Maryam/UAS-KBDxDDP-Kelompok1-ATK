@@ -20,7 +20,6 @@ Basis data yang digunakan adalah MySQL (database: uas_kbd_ddp_atk).
 - items -> transaction_details (One-to-Many): melalui item_id agar satu transaton detail memiliki lebih dari satu item
 
 ## (c) Daftar Fitur Disertai Tangkapan Layar
-
 ### 1. Menu Utama dan Navigasi (Menu 0 - 4)
 Menampilkan pilihan menu Kelola Barang ATK (1), Kelola Kategori ATK (2), Transaksi Penjualan (3), Laporan (4), dan Keluar (0) dengan validasi input.
 
